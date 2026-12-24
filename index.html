@@ -548,14 +548,20 @@
                 correct: 2
             },
             {
-                q: "6-) Aşağıdaki iki PTT ekran görüntüsünden hangisi GERÇEK (resmi) web sitesine aittir?",
-    images: [
-        { src: "image1.jpeg", label: "1. Görsel" },
-        { src: "image2.jpeg", label: "2. Görsel" }
-    ],
+    q: `6-) Aşağıdaki iki PTT ekran görüntüsünden hangisi GERÇEK (resmi) web sitesine aittir?
+        <div style="display: flex; flex-direction: column; gap: 15px; margin: 15px 0;">
+            <div style="text-align: center;">
+                <p style="font-weight: bold; margin-bottom: 5px;">1. Görsel</p>
+                <img src="image1.jpeg" alt="1. Görsel" style="max-width: 100%; border-radius: 8px; border: 2px solid #ddd;">
+            </div>
+            <div style="text-align: center;">
+                <p style="font-weight: bold; margin-bottom: 5px;">2. Görsel</p>
+                <img src="image2.jpeg" alt="2. Görsel" style="max-width: 100%; border-radius: 8px; border: 2px solid #ddd;">
+            </div>
+        </div>`,
     options: ["A) 1. Görsel", "B) 2. Görsel", "C) İkisi de sahtedir"],
     correct: 0
-            },
+},
             {
                 q: "7-) Sahte mesaj ve e-postalarla şifre veya kart bilgilerini çalma taktiğine ne ad verilir?",
                 options: ["A) Yedekleme", "B) Oltalama", "C) Format atma"],
