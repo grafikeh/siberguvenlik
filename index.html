@@ -394,6 +394,66 @@
             font-size: 0.9rem;
             background: #0b1120;
         }
+
+        /* Sertifika Alanı (Dikey 9:16 Mobil Uyumlu) */
+        #certificate-section {
+            display: none;
+            margin: 1.5rem auto;
+            max-width: 360px;
+        }
+
+        .certificate-card {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 9 / 16;
+            background-image: url('sertifika.jpeg');
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px;
+            border: 2px solid var(--accent);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+        .cert-student-name {
+            position: absolute;
+            top: 56%;
+            left: 8%;
+            width: 84%;
+            text-align: center;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-transform: uppercase;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+            line-height: 1.2;
+        }
+
+        .cert-meta {
+            position: absolute;
+            top: 63.5%;
+            left: 10%;
+            width: 80%;
+            text-align: center;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #38bdf8;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Yazdır / PDF Olarak Kaydet Modu */
+        @media print {
+            body * { visibility: hidden; }
+            #certificate-section, #certificate-section * { visibility: visible; }
+            #certificate-section {
+                position: fixed;
+                top: 0; left: 50%;
+                transform: translateX(-50%);
+                width: 380px;
+                margin: 0;
+            }
+            .no-print { display: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -407,7 +467,6 @@
             <img src="https://inebolufuatsezginal.meb.k12.tr/meb_iys_dosyalar/37/11/767024/dosyalar/2021_12/13202725_pp.jpg?CHK=42b982943d4674df42064bcaae739abb" alt="İnebolu Prof. Dr. Fuat Sezgin Anadolu Lisesi Logo" class="nav-logo-img">
             <div class="logo-text">DİJİTAL KALKAN</div>
         </div>
-    
         <ul>
             <li><a href="#bilgiler">Bilgiler</a></li>
             <li><a href="#sifre-olcer">Şifre Testi</a></li>
@@ -448,7 +507,7 @@
         </div>
 
         <!-- Şifre Güvenlik Ölçer -->
-        <h2 class="section-title" id="sifre-olcer">Şifre Güvenlik Ölçer</h2>
+        <h2 class="section-title" id="sifre-olcer">Şifre Güvenlik Ölçer & Kırılma Süresi</h2>
         <div class="tool-box">
             <p style="margin-bottom: 1rem; color: var(--text-muted);">Öğrenmek istediğiniz bir şifre kombinasyonu girin (Veriler hiçbir yere kaydedilmez):</p>
             <div class="input-group">
@@ -457,6 +516,10 @@
                     <div class="meter-bar" id="meterBar"></div>
                 </div>
                 <div class="meter-text" id="meterText">Şifre giriniz</div>
+                <div id="crackTimeBox" style="display: none; margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 8px; background: #0f172a; border: 1px solid #334155; font-size: 0.95rem;">
+                    <div>⏱️ Tahmini kırılma süresi: <strong id="crackTimeText" style="color: var(--accent);"></strong></div>
+                    <div id="crackHint" style="margin-top: 0.35rem; font-size: 0.85rem; color: var(--text-muted);"></div>
+                </div>
             </div>
         </div>
 
@@ -492,6 +555,20 @@
                 <h3 id="resultStudentTitle" style="color: var(--accent); font-size: 1.6rem;"></h3>
                 <div class="score-circle" id="scoreDisplay">0 / 100</div>
                 <p id="scoreDetail" style="color: var(--text-muted); margin-bottom: 2rem;"></p>
+
+                <!-- Sertifika Alanı (70 ve üzeri puan alınca görünür) -->
+                <div id="certificate-section">
+                    <p class="no-print" style="color: var(--success); font-weight: 700; margin-bottom: 0.5rem;">
+                        🎉 Tebrikler! Sertifika kazandınız (Ekran görüntüsü alabilirsiniz):
+                    </p>
+                    <div class="certificate-card">
+                        <div class="cert-student-name" id="certName"></div>
+                        <div class="cert-meta" id="certMeta"></div>
+                    </div>
+                    <button type="button" class="btn-action no-print" onclick="window.print()" style="margin-top: 1rem; width: 100%;">
+                        📥 Sertifikayı Kaydet / Yazdır
+                    </button>
+                </div>
                 
                 <h4 style="text-align: left; margin-bottom: 1rem; border-bottom: 1px solid #334155; padding-bottom: 0.5rem;">Cevap İncelemesi:</h4>
                 <div id="reviewContainer"></div>
@@ -508,7 +585,7 @@
     </footer>
 
     <script>
-        // Görsellerdeki 10 Soru Verisi
+        // 10 Soru Verisi
         const questions = [
             {
                 q: "1-) Aşağıdaki şıklardan hangisi güçlü şifredir?",
@@ -525,17 +602,17 @@
                 correct: 2
             },
             {
-    q: `3-) Telefonunuza görseldeki gibi bir bildirim geldiğinde ilk yapmanız gereken en doğru hareket nedir?
-        <div style="text-align: center; margin: 15px 0;">
-            <img src="image3.jpeg" alt="Şüpheli İşlem Bildirimi" style="max-width: 100%; max-height: 450px; border-radius: 12px; border: 2px solid #ddd;">
-        </div>`,
-    options: [
-        "A) Para çekilmeden hemen mesajdaki linke tıklayıp işlemi iptal etmek.",
-        "B) Mesajdaki linke tıklamadan, bankanın kendi mobil uygulamasına girip kontrol etmek.",
-        "C) Mesajdaki numarayı geri arayıp kart bilgilerimi doğrulamak."
-    ],
-    correct: 1
-},
+                q: `3-) Telefonunuza görseldeki gibi bir bildirim geldiğinde ilk yapmanız gereken en doğru hareket nedir?
+                    <div style="text-align: center; margin: 15px 0;">
+                        <img src="image3.jpeg" alt="Şüpheli İşlem Bildirimi" style="max-width: 100%; max-height: 450px; border-radius: 12px; border: 2px solid #ddd;">
+                    </div>`,
+                options: [
+                    "A) Para çekilmeden hemen mesajdaki linke tıklayıp işlemi iptal etmek.",
+                    "B) Mesajdaki linke tıklamadan, bankanın kendi mobil uygulamasına girip kontrol etmek.",
+                    "C) Mesajdaki numarayı geri arayıp kart bilgilerimi doğrulamak."
+                ],
+                correct: 1
+            },
             {
                 q: "4-) Sosyal medyada tanımadığınız birinden \"Bir yarışma ödül kazandınız, hediyenizi almak için bu linke tıklayıp şifrenizi girin\" mesajı gelirse en doğru hareket ne olur?",
                 options: [
@@ -551,20 +628,20 @@
                 correct: 2
             },
             {
-    q: `6-) Aşağıdaki iki PTT ekran görüntüsünden hangisi GERÇEK (resmi) web sitesine aittir?
-        <div style="display: flex; flex-direction: column; gap: 15px; margin: 15px 0;">
-            <div style="text-align: center;">
-                <p style="font-weight: bold; margin-bottom: 5px;">1. Görsel</p>
-                <img src="image1.jpeg" alt="1. Görsel" style="max-width: 100%; border-radius: 8px; border: 2px solid #ddd;">
-            </div>
-            <div style="text-align: center;">
-                <p style="font-weight: bold; margin-bottom: 5px;">2. Görsel</p>
-                <img src="image2.jpeg" alt="2. Görsel" style="max-width: 100%; border-radius: 8px; border: 2px solid #ddd;">
-            </div>
-        </div>`,
-    options: ["A) 1. Görsel", "B) 2. Görsel", "C) İkisi de sahtedir"],
-    correct: 0
-},
+                q: `6-) Aşağıdaki iki PTT ekran görüntüsünden hangisi GERÇEK (resmi) web sitesine aittir?
+                    <div style="display: flex; flex-direction: column; gap: 15px; margin: 15px 0;">
+                        <div style="text-align: center;">
+                            <p style="font-weight: bold; margin-bottom: 5px;">1. Görsel</p>
+                            <img src="image1.jpeg" alt="1. Görsel" style="max-width: 100%; border-radius: 8px; border: 2px solid #ddd;">
+                        </div>
+                        <div style="text-align: center;">
+                            <p style="font-weight: bold; margin-bottom: 5px;">2. Görsel</p>
+                            <img src="image2.jpeg" alt="2. Görsel" style="max-width: 100%; border-radius: 8px; border: 2px solid #ddd;">
+                        </div>
+                    </div>`,
+                options: ["A) 1. Görsel", "B) 2. Görsel", "C) İkisi de sahtedir"],
+                correct: 0
+            },
             {
                 q: "7-) Sahte mesaj ve e-postalarla şifre veya kart bilgilerini çalma taktiğine ne ad verilir?",
                 options: ["A) Yedekleme", "B) Oltalama", "C) Format atma"],
@@ -687,6 +764,17 @@
             document.getElementById('scoreDisplay').innerText = `${score} Puan`;
             document.getElementById('scoreDetail').innerText = `10 sorudan ${correctCount} doğru, ${questions.length - correctCount} yanlış yaptınız.`;
 
+            // 70 ve üzeri puan alanlara sertifikayı göster
+            const certSection = document.getElementById('certificate-section');
+            if (score >= 70) {
+                const today = new Date().toLocaleDateString('tr-TR');
+                document.getElementById('certName').innerText = studentFullName;
+                document.getElementById('certMeta').innerText = `Puan: ${score} / 100  •  Tarih: ${today}`;
+                certSection.style.display = 'block';
+            } else {
+                certSection.style.display = 'none';
+            }
+
             // Cevap İnceleme Listesi
             const reviewContainer = document.getElementById('reviewContainer');
             reviewContainer.innerHTML = "";
@@ -721,42 +809,91 @@
             currentQuestion = 0;
             userAnswers = new Array(questions.length).fill(null);
             document.getElementById('studentName').value = "";
+            document.getElementById('certificate-section').style.display = 'none';
             document.getElementById('quiz-result-screen').classList.remove('show');
             document.getElementById('quiz-start-screen').style.display = 'block';
         }
 
-        // Şifre Gücü Ölçer
+        // Şifre Gücü Ölçer ve Tahmini Kırılma Süresi Hesaplayıcı
         function checkPasswordStrength() {
             const password = document.getElementById('passwordInput').value;
             const bar = document.getElementById('meterBar');
             const text = document.getElementById('meterText');
-            let score = 0;
-
-            if (password.length >= 8) score++;
-            if (password.length >= 12) score++;
-            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
-            if (/[0-9]/.test(password)) score++;
-            if (/[^a-zA-Z0-9]/.test(password)) score++;
+            const crackBox = document.getElementById('crackTimeBox');
+            const crackText = document.getElementById('crackTimeText');
+            const crackHint = document.getElementById('crackHint');
 
             if (password.length === 0) {
                 bar.style.width = '0%';
                 text.innerText = 'Şifre giriniz';
                 text.style.color = 'var(--text-muted)';
-            } else if (score <= 2) {
+                crackBox.style.display = 'none';
+                return;
+            }
+
+            // Karakter havuzu büyüklüğünü hesapla
+            let charsetSize = 0;
+            const hasLower = /[a-z]/.test(password);
+            const hasUpper = /[A-Z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            const hasSymbol = /[^a-zA-Z0-9]/.test(password);
+
+            if (hasLower) charsetSize += 26;
+            if (hasUpper) charsetSize += 26;
+            if (hasNumber) charsetSize += 10;
+            if (hasSymbol) charsetSize += 32;
+
+            // Güç puanı
+            let score = 0;
+            if (password.length >= 8) score++;
+            if (password.length >= 12) score++;
+            if (hasLower && hasUpper) score++;
+            if (hasNumber) score++;
+            if (hasSymbol) score++;
+
+            // Modern bir GPU ile saniyede yaklaşık 10 milyar deneme varsayımı
+            const guessesPerSecond = 1e10;
+            const combinations = Math.pow(charsetSize, password.length);
+            const seconds = combinations / guessesPerSecond;
+
+            function formatTime(sec) {
+                if (sec < 0.001) return "Anında (0.001 saniyeden kısa!)";
+                if (sec < 1) return `${sec.toFixed(3)} saniye`;
+                if (sec < 60) return `${Math.round(sec)} saniye`;
+                if (sec < 3600) return `${Math.round(sec / 60)} dakika`;
+                if (sec < 86400) return `${Math.round(sec / 3600)} saat`;
+                if (sec < 31536000) return `${Math.round(sec / 86400)} gün`;
+                const years = sec / 31536000;
+                if (years < 1000) return `${Math.round(years)} yıl`;
+                if (years < 1e6) return `${(years / 1000).toFixed(1)} bin yıl`;
+                if (years < 1e9) return `${(years / 1e6).toFixed(1)} milyon yıl`;
+                return "Milyarlarca yıl (Kırılamaz düzeyde!)";
+            }
+
+            crackBox.style.display = 'block';
+            crackText.innerText = formatTime(seconds);
+
+            if (score <= 2 || seconds < 3600) {
                 bar.style.width = '30%';
                 bar.style.backgroundColor = 'var(--danger)';
                 text.innerText = 'Zayıf Şifre';
                 text.style.color = 'var(--danger)';
-            } else if (score <= 4) {
+                crackText.style.color = 'var(--danger)';
+                crackHint.innerText = 'İpucu: Daha uzun bir şifre yazın; büyük harf, rakam ve sembol ekleyin.';
+            } else if (score <= 4 || seconds < 31536000 * 5) {
                 bar.style.width = '65%';
                 bar.style.backgroundColor = 'var(--warning)';
                 text.innerText = 'Orta Güçlükte Şifre';
                 text.style.color = 'var(--warning)';
+                crackText.style.color = 'var(--warning)';
+                crackHint.innerText = 'İpucu: Fena değil ama en az 12 karakter ve özel sembol (!, @, #, %) eklemek süreyi katlar.';
             } else {
                 bar.style.width = '100%';
                 bar.style.backgroundColor = 'var(--success)';
                 text.innerText = 'Çok Güçlü Şifre';
                 text.style.color = 'var(--success)';
+                crackText.style.color = 'var(--success)';
+                crackHint.innerText = 'Harika! Bu şifre kaba kuvvet (brute-force) saldırılarına karşı oldukça dayanıklıdır.';
             }
         }
 
