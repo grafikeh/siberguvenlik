@@ -454,6 +454,49 @@
             }
             .no-print { display: none !important; }
         }
+
+        /* Hacker Gözünden Ekranı (Terminal Kutusu) */
+        .terminal-box {
+            background: #020617;
+            border: 1px solid #22c55e;
+            border-radius: 10px;
+            padding: 1.5rem;
+            font-family: 'Courier New', Courier, monospace;
+            color: #4ade80;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.15);
+            margin-top: 1.2rem;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .terminal-header {
+            color: #38bdf8;
+            font-weight: 700;
+            border-bottom: 1px dashed #334155;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        .terminal-row {
+            margin-bottom: 0.45rem;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .terminal-label {
+            color: #f8fafc;
+            font-weight: 700;
+        }
+
+        .terminal-note {
+            margin-top: 1rem;
+            padding-top: 0.7rem;
+            border-top: 1px dashed #334155;
+            color: #fbbf24;
+            font-size: 0.82rem;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
     </style>
 </head>
 <body>
@@ -470,6 +513,7 @@
         <ul>
             <li><a href="#bilgiler">Bilgiler</a></li>
             <li><a href="#sifre-olcer">Şifre Testi</a></li>
+            <li><a href="#dijital-iz">Cihaz Testi</a></li>
             <li><a href="#guvenlik-testi">Sınav</a></li>
         </ul>
     </nav>
@@ -519,6 +563,23 @@
                 <div id="crackTimeBox" style="display: none; margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 8px; background: #0f172a; border: 1px solid #334155; font-size: 0.95rem;">
                     <div>⏱️ Tahmini kırılma süresi: <strong id="crackTimeText" style="color: var(--accent);"></strong></div>
                     <div id="crackHint" style="margin-top: 0.35rem; font-size: 0.85rem; color: var(--text-muted);"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canlı Hacker Gözünden Cihaz Analizi -->
+        <h2 class="section-title" id="dijital-iz">Hacker Gözünden Cihazın</h2>
+        <div class="tool-box">
+            <p style="margin-bottom: 1rem; color: var(--text-muted);">
+                Sadece bir web sitesine tıkladığınızda bile hiçbir şey yazmadan hakkınızda hangi teknik bilgiler toplanabilir? Kendi cihazınızda canlı test edin:
+            </p>
+            <button type="button" class="btn-action" onclick="scanDevice()">🕵️ Cihazımı Tara (Sadece Simülasyon)</button>
+
+            <div id="hackerTerminal" class="terminal-box">
+                <div class="terminal-header">> SİSTEM TARAMASI TAMAMLANDI... [BAĞLANTI AKTİF]</div>
+                <div id="terminalContent"></div>
+                <div class="terminal-note">
+                    ⚠️ <strong>Bilgilendirme:</strong> Bu bilgiler hiçbir yere kaydedilmez ve gönderilmez. Sadece tarayıcınızın ziyaret ettiğiniz her siteyle otomatik olarak paylaştığı verileri göstermek amaçlıdır.
                 </div>
             </div>
         </div>
@@ -894,6 +955,55 @@
                 text.style.color = 'var(--success)';
                 crackText.style.color = 'var(--success)';
                 crackHint.innerText = 'Harika! Bu şifre kaba kuvvet (brute-force) saldırılarına karşı oldukça dayanıklıdır.';
+            }
+        }
+
+        // Canlı "Hacker Gözünden" Cihaz Analizi
+        function scanDevice() {
+            const terminal = document.getElementById('hackerTerminal');
+            const content = document.getElementById('terminalContent');
+            terminal.style.display = 'block';
+
+            const ua = navigator.userAgent;
+            let os = "Bilinmeyen İşletim Sistemi";
+            if (/Android/i.test(ua)) os = "Android";
+            else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS (Apple)";
+            else if (/Windows NT 10.0/i.test(ua)) os = "Windows 10 / 11";
+            else if (/Windows/i.test(ua)) os = "Windows";
+            else if (/Mac OS X/i.test(ua)) os = "macOS";
+            else if (/Linux/i.test(ua)) os = "Linux";
+
+            let browser = "Diğer Tarayıcı";
+            if (/Edg/i.test(ua)) browser = "Microsoft Edge";
+            else if (/OPR|Opera/i.test(ua)) browser = "Opera";
+            else if (/Chrome/i.test(ua)) browser = "Google Chrome";
+            else if (/Safari/i.test(ua)) browser = "Safari";
+            else if (/Firefox/i.test(ua)) browser = "Mozilla Firefox";
+
+            const deviceType = /Mobi|Android|iPhone/i.test(ua) ? "Mobil Cihaz (Telefon)" : "Bilgisayar / Tablet";
+            const screenRes = `${window.screen.width} x ${window.screen.height} piksel`;
+            const lang = navigator.language || "Bilinmiyor";
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Bilinmiyor";
+            const cores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} çekirdek` : "Gizli";
+            const conn = navigator.connection && navigator.connection.effectiveType ? navigator.connection.effectiveType.toUpperCase() : "Bilinmiyor";
+
+            content.innerHTML = `
+                <div class="terminal-row"><span class="terminal-label">• Cihaz Türü:</span> ${deviceType}</div>
+                <div class="terminal-row"><span class="terminal-label">• İşletim Sistemi:</span> ${os}</div>
+                <div class="terminal-row"><span class="terminal-label">• Tarayıcı:</span> ${browser}</div>
+                <div class="terminal-row"><span class="terminal-label">• Ekran Çözünürlüğü:</span> ${screenRes}</div>
+                <div class="terminal-row"><span class="terminal-label">• İşlemci Gücü:</span> ${cores}</div>
+                <div class="terminal-row"><span class="terminal-label">• Sistem Dili:</span> ${lang}</div>
+                <div class="terminal-row"><span class="terminal-label">• Saat Dilimi / Bölge:</span> ${timezone}</div>
+                <div class="terminal-row"><span class="terminal-label">• Bağlantı Tipi:</span> ${conn}</div>
+            `;
+
+            if (navigator.getBattery) {
+                navigator.getBattery().then(battery => {
+                    const level = Math.round(battery.level * 100);
+                    const charging = battery.charging ? "Şarj oluyor" : "Pilde çalışıyor";
+                    content.innerHTML += `<div class="terminal-row"><span class="terminal-label">• Pil Durumu:</span> %${level} (${charging})</div>`;
+                });
             }
         }
 
